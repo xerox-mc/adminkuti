@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة كوتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose-50: #fff7f9;
+    --rose-100: #fde8ee;
+    --rose-200: #f8c8d6;
+    --rose-300: #f0a3bb;
+    --rose-400: #e77b9b;
+    --rose-500: #d65a84;
+    --rose-600: #c4456f;
+    --rose-800: #7d2446;
+    --shadow-sm: 0 2px 8px rgba(125, 36, 70, .07);
+    --shadow-md: 0 10px 26px rgba(125, 36, 70, .18);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Cairo', sans-serif; background: var(--rose-50); color: var(--rose-800); min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  /* الهيدر */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(160deg, var(--rose-200), var(--rose-100));
+    border-bottom: 1px solid var(--rose-200);
+  }
+  .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--rose-600); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: #fff; color: var(--rose-600);
+    font-size: 20px; cursor: pointer; box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .menu-wrap { position: relative; }
+  .menu {
+    position: absolute; top: 46px; left: 0; min-width: 200px;
+    background: #fff; border-radius: 14px; box-shadow: var(--shadow-md);
+    border: 1px solid var(--rose-100); overflow: hidden; z-index: 20;
+  }
+  .menu button {
+    display: block; width: 100%; padding: 13px 16px; border: none; background: #fff;
+    font-family: inherit; font-size: 15px; font-weight: 600; color: var(--rose-800);
+    text-align: right; cursor: pointer;
+  }
+  .menu button:hover { background: var(--rose-50); }
+  .menu button + button { border-top: 1px solid var(--rose-100); }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+  /* الدخول */
+  .login-card { background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm); border: 1px solid var(--rose-100); margin: 40px auto; max-width: 420px; }
+  .login-card h2 { margin: 0 0 14px; font-size: 18px; color: var(--rose-600); text-align: center; }
+
+  /* القائمة */
+  .list-card { background: #fff; border-radius: 18px; padding: 6px 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--rose-100); }
+  .row {
+    display: flex; gap: 12px; align-items: center; padding: 12px 0;
+    border-bottom: 1px solid var(--rose-100); cursor: pointer;
+  }
+  .row:last-child { border-bottom: none; }
+  .row:active { background: var(--rose-50); }
+  .row img { width: 60px; height: 60px; object-fit: cover; border-radius: 12px; background: var(--rose-100); flex-shrink: 0; }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .sub { font-size: 12px; color: var(--rose-400); margin-top: 3px; }
+  .row .price { color: var(--rose-600); font-weight: 800; }
+  .tag-off { color: #b3261e; font-weight: 700; }
+  .chevron { color: var(--rose-300); font-size: 20px; }
+  .muted { color: var(--rose-400); font-size: 14px; text-align: center; padding: 30px 0; }
+
+  /* شاشة التعديل / الإضافة */
+  .back-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .back-row h2 { margin: 0; font-size: 18px; color: var(--rose-600); flex: 1; }
+  .card { background: #fff; border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--rose-100); }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: var(--rose-800); }
+  label:first-of-type { margin-top: 0; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 12px 14px; border: 1.5px solid var(--rose-200); border-radius: 12px;
+    font-family: inherit; font-size: 15px; background: #fff; color: var(--rose-800); outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--rose-400); box-shadow: 0 0 0 4px rgba(231,123,155,.15); }
+  textarea { min-height: 90px; resize: vertical; }
+  .file-box { border: 2px dashed var(--rose-300); border-radius: 14px; padding: 16px; text-align: center; background: var(--rose-50); position: relative; }
+  .file-box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .file-box .hint { font-size: 14px; color: var(--rose-500); }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; margin-top: 10px; }
+  .previews img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--rose-100); }
+  .count-note { font-size: 12px; color: var(--rose-400); margin-top: 6px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; font-weight: 600; }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--rose-500); }
+
+  .btn { display: block; width: 100%; padding: 13px; margin-top: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, var(--rose-500), var(--rose-600)); color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(196,69,111,.3); }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: var(--rose-600); border: 1.5px solid var(--rose-300); box-shadow: none; }
+  .btn.danger { background: #fff; color: #b3261e; border: 1.5px solid #f0b4b0; box-shadow: none; }
+  .status { margin-top: 12px; font-size: 14px; text-align: center; min-height: 20px; }
+  .status.ok { color: #2e7d32; }
+  .status.err { color: #b3261e; }
+
+  /* نافذة إنشاء قسم */
+  .overlay { position: fixed; inset: 0; background: rgba(125,36,70,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .dialog { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; box-shadow: var(--shadow-md); }
+  .dialog h3 { margin: 0 0 12px; color: var(--rose-600); font-size: 18px; }
+  input[type=email],input[type=password]{width:100%;padding:12px;border:1.5px solid var(--rose-200);border-radius:12px;font:15px Cairo}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button,.mk{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid var(--rose-300);background:#fff;font:700 13px Cairo;color:var(--rose-800)}
+  .tabs .on{background:var(--rose-500);color:#fff}.mk{flex:0 0 40px;font-size:18px}.mk.yes{background:#2e7d32;color:#fff}.mk.no{background:#b3261e;color:#fff}
+  .tabs{flex-wrap:wrap}
+  .msg{max-width:80%;padding:9px 13px;margin:8px 0;border-radius:14px;background:#fde8ee;white-space:pre-wrap}.msg.user{margin-inline-start:auto;background:#f8c8d6}
+</style>
+
+<style id="kk-admin-enhancements">
+:root{--rose-500:#d85aa8;--rose-600:#a44caa}
+body{background:radial-gradient(circle at 10% 5%,#fce5f4 0,transparent 28%),radial-gradient(circle at 95% 35%,#eee5ff 0,transparent 30%),#fff8fc}
+.topbar{background:linear-gradient(120deg,#f8d7eb,#e9dcff);border-bottom-color:#ebcbe7}
+.topbar h1{color:#984b98}
+.btn{background:linear-gradient(120deg,#df62aa,#9570df)}
+.list-card,.card{border-color:#efd9ed}
+.kk-admin-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.kk-admin-tools input,.kk-admin-tools select{flex:1;min-width:130px;padding:10px;border:1px solid #e8cce5;border-radius:11px;font:inherit;background:#fff}
+.kk-order-meta{background:#fff5fc;border:1px solid #efd9ed;border-radius:12px;padding:11px;margin:10px 0;line-height:1.9}
+.kk-map{display:inline-block;margin-top:8px;padding:8px 12px;border-radius:10px;background:#eee5ff;color:#7545a5;text-decoration:none;font-weight:700}
+.kk-admin-pill{display:inline-block;border-radius:99px;background:#f4e3f2;color:#8e468e;padding:3px 9px;font-size:12px;margin:3px}
+</style>
+
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h2>لوحة كوتي ♥</h2>
+    <label>الباسورد</label>
+    <input type="password" id="password" placeholder="••••••">
+    <button class="btn" id="loginBtn">دخول</button>
+    <div class="status err" id="loginStatus"></div>
+  </div>
+</div>
+
+<!-- الشاشة الرئيسية (قائمة المنتجات) -->
+<div id="listScreen" class="hidden">
+  <div class="topbar">
+    <h1>منتجات كوتي</h1>
+    <div class="menu-wrap">
+      <button class="icon-btn" id="menuBtn">⋮</button>
+      <div class="menu hidden" id="menu">
+        <button id="menuNewProduct">إنشاء منتج جديد</button>
+        <button id="menuNewCategory">إنشاء قسم جديد</button>
+        <button id="menuLogout">خروج</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <button class="btn" id="ordersBtn" style="margin:0 0 12px">الطلبات</button>
+    <button class="btn secondary" id="xBtn" style="margin:0 0 12px">إدارة المتجر</button>
+    <div class="list-card" id="list"></div>
+  </div>
+</div>
+
+<!-- شاشة التعديل / الإضافة -->
+<div id="formScreen" class="hidden">
+  <div class="topbar">
+    <button class="icon-btn" id="backBtn">→</button>
+    <h1 id="formTitle">منتج جديد</h1>
+    <span style="width:40px"></span>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <input type="hidden" id="editId">
+
+      <label>صور المنتج (لحد 8 صور)</label>
+      <div class="file-box">
+        <input type="file" id="images" accept="image/*" multiple>
+        <div class="hint">اضغطي لاختيار الصور</div>
+      </div>
+      <div class="previews" id="previews"></div>
+      <div class="count-note" id="imgCount"></div>
+
+      <label>اسم المنتج</label>
+      <input type="text" id="name" placeholder="مثال: قلم جاف أزرق">
+
+      <label>السعر (جنيه)</label>
+      <input type="number" id="price" min="0" placeholder="15">
+
+      <label>خصم % (0 = مفيش)</label><input type="number" id="dPct" min="0" max="90">
+      <label>بداية الخصم</label><input type="date" id="dStart">
+      <label>نهاية الخصم</label><input type="date" id="dEnd">
+      <label>القسم</label>
+      <select id="category"></select>
+
+      <label>الوصف</label>
+      <textarea id="description" placeholder="تفاصيل المنتج، المقاس، الألوان..."></textarea>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="available" checked>
+        <span>المنتج متاح للطلب</span>
+      </div>
+
+      <button class="btn" id="saveBtn">حفظ</button>
+      <button class="btn danger hidden" id="deleteBtn">حذف المنتج</button>
+      <div class="status" id="saveStatus"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إنشاء قسم -->
+<div class="overlay" id="catOverlay">
+  <div class="dialog">
+    <h3>إنشاء قسم جديد</h3>
+    <input type="text" id="catName" placeholder="اسم القسم">
+    <button class="btn" id="catSave">حفظ القسم</button>
+    <button class="btn secondary" id="catCancel">إلغاء</button>
+    <div class="status" id="catStatus"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDefKc0xN_x5YA9EuCRCr9KHmcXJcCcp-E",
+    authDomain: "pro-1-7e986.firebaseapp.com",
+    projectId: "pro-1-7e986",
+    storageBucket: "pro-1-7e986.firebasestorage.app",
+    messagingSenderId: "173922549296",
+    appId: "1:173922549296:web:a3f5b4ee20769329aef7f5",
+    measurementId: "G-RDPP4N5HFD"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const $ = id => document.getElementById(id);
+  const ADMIN_EMAIL = "admin@kutikuti.app";
+  const MAX_IMAGES = 8;
+  const MAX_IMAGE_CHARS = 100000;
+  const DEFAULT_CATEGORIES = ["أدوات مدرسية", "أقلام", "إكسسوارات"];
+
+  let products = [];
+  let storedCategories = [];
+  let pendingImages = [];
+  let unsubProducts = null;
+  let unsubCats = null;
+
+  // ---------- التنقل بين الشاشات ----------
+  function show(screen) {
+    ["loginScreen", "listScreen", "formScreen", "ordersScreen", "xScreen"].forEach(id => $(id).classList.toggle("hidden", id !== screen));
+    $("menu").classList.add("hidden");
+  }
+
+  // ---------- الدخول ----------
+  $("loginBtn").onclick = async () => {
+    try {
+      const c = await firebase.auth().signInWithEmailAndPassword(ADMIN_EMAIL, $("password").value);
+      if (c.user.email !== ADMIN_EMAIL) { await firebase.auth().signOut(); throw new Error("not admin"); }
+      $("password").value = "";
+      $("loginStatus").textContent = "";
+      show("listScreen");
+      startListening();
+      watchOrders();
+    } catch (e) {
+      $("loginStatus").textContent = e.code === "auth/network-request-failed" ? "مفيش إنترنت" : "الباسورد غلط";
+    }
+  };
+  $("password").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+
+  // ---------- قراءة البيانات ----------
+  function startListening() {
+    if (unsubProducts) unsubProducts();
+    if (unsubCats) unsubCats();
+
+    unsubProducts = db.collection("products").orderBy("createdAt", "desc").onSnapshot(snap => {
+      products = [];
+      snap.forEach(doc => products.push({ id: doc.id, ...doc.data() }));
+      renderList();
+      refreshCategorySelect();
+    });
+
+    unsubCats = db.collection("categories").onSnapshot(snap => {
+      storedCategories = [];
+      snap.forEach(doc => storedCategories.push(doc.data().name));
+      refreshCategorySelect();
+    });
+  }
+
+  function allCategories() {
+    const fromProducts = products.map(p => p.category).filter(Boolean);
+    return [...new Set([...DEFAULT_CATEGORIES, ...storedCategories, ...fromProducts])];
+  }
+
+  function refreshCategorySelect(selected) {
+    const sel = $("category");
+    const current = selected || sel.value;
+    const cats = allCategories();
+    sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (current && cats.includes(current)) sel.value = current;
+  }
+
+  // ---------- القائمة الرئيسية ----------
+  function renderList() {
+    const box = $("list");
+    box.innerHTML = "";
+    if (!products.length) {
+      box.innerHTML = '<div class="muted">مفيش منتجات لسه، من الثلاث نقط اختاري "إنشاء منتج جديد"</div>';
+      return;
+    }
+    products.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.onclick = () => openEdit(p);
+
+      const img = document.createElement("img");
+      img.src = (p.imageUrls && p.imageUrls[0]) || p.imageUrl || "";
+      img.alt = p.name;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = p.name;
+      const sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = (p.category || "أخرى") + " · ";
+      const price = document.createElement("span");
+      price.className = "price";
+      price.textContent = p.price + " جنيه";
+      sub.append(price);
+      if (p.available === false) {
+        const off = document.createElement("span");
+        off.className = "tag-off";
+        off.textContent = " · غير متاح";
+        sub.append(off);
+      }
+      meta.append(name, sub);
+
+      const chev = document.createElement("span");
+      chev.className = "chevron";
+      chev.textContent = "‹";
+
+      row.append(img, meta, chev);
+      box.append(row);
+    });
+  }
+
+  // ---------- قائمة الثلاث نقط ----------
+  $("menuBtn").onclick = e => {
+    e.stopPropagation();
+    $("menu").classList.toggle("hidden");
+  };
+  document.addEventListener("click", () => $("menu").classList.add("hidden"));
+
+  $("menuNewProduct").onclick = () => openNew();
+  $("menuNewCategory").onclick = () => {
+    $("menu").classList.add("hidden");
+    $("catName").value = "";
+    $("catStatus").textContent = "";
+    $("catOverlay").classList.add("show");
+    $("catName").focus();
+  };
+  $("menuLogout").onclick = () => firebase.auth().signOut().then(() => location.reload());
+
+  // ---------- إنشاء قسم ----------
+  $("catCancel").onclick = () => $("catOverlay").classList.remove("show");
+  $("catSave").onclick = async () => {
+    const name = $("catName").value.trim();
+    if (!name) { $("catStatus").className = "status err"; $("catStatus").textContent = "اكتبي اسم القسم"; return; }
+    if (allCategories().includes(name)) { $("catStatus").className = "status err"; $("catStatus").textContent = "القسم ده موجود بالفعل"; return; }
+    try {
+      await db.collection("categories").add({ name, createdAt: Date.now() });
+      $("catOverlay").classList.remove("show");
+      refreshCategorySelect(name);
+    } catch (e) {
+      console.error(e);
+      $("catStatus").className = "status err";
+      $("catStatus").textContent = "مش قادرة أحفظ القسم، راجعي القواعد";
+    }
+  };
+
+  // ---------- ضغط الصور ----------
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        let side = 600;
+        let result = null;
+        for (let attempt = 0; attempt < 4 && !result; attempt++) {
+          const scale = Math.min(1, side / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          for (let q = 0.8; q >= 0.3; q -= 0.1) {
+            const d = canvas.toDataURL("image/jpeg", q);
+            if (d.length <= MAX_IMAGE_CHARS) { result = d; break; }
+          }
+          side = Math.round(side * 0.75);
+        }
+        URL.revokeObjectURL(url);
+        result ? resolve(result) : reject(new Error("too big"));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+
+  $("images").onchange = async () => {
+    const files = [...$("images").files];
+    if (!files.length) return;
+    if (files.length > MAX_IMAGES) {
+      setStatus("saveStatus", `أقصى عدد صور ${MAX_IMAGES}، اخترتي ${files.length}`, "err");
+      $("images").value = "";
+      return;
+    }
+    setStatus("saveStatus", "جاري تجهيز الصور...", "");
+    try {
+      pendingImages = [];
+      for (const f of files) pendingImages.push(await compressImage(f));
+      renderPreviews();
+      setStatus("saveStatus", "", "");
+    } catch (e) {
+      pendingImages = [];
+      $("images").value = "";
+      renderPreviews();
+      setStatus("saveStatus", "واحدة من الصور مش مناسبة، جربي صور تانية", "err");
+    }
+  };
+
+  function renderPreviews(fallback) {
+    const box = $("previews");
+    box.innerHTML = "";
+    const list = pendingImages.length ? pendingImages : (fallback || []);
+    list.forEach(src => {
+      const img = document.createElement("img");
+      img.src = src;
+      box.append(img);
+    });
+    $("imgCount").textContent = pendingImages.length
+      ? `${pendingImages.length} من ${MAX_IMAGES} صور جديدة`
+      : (fallback && fallback.length ? `الصور الحالية: ${fallback.length} (اختاري صور جديدة لو عايزة تستبدليها)` : "");
+  }
+
+  // ---------- فتح شاشة الإضافة / التعديل ----------
+  function openNew() {
+    $("menu").classList.add("hidden");
+    resetForm();
+    $("formTitle").textContent = "منتج جديد";
+    $("deleteBtn").classList.add("hidden");
+    show("formScreen");
+  }
+
+  function openEdit(p) {
+    resetForm();
+    $("editId").value = p.id;
+    $("formTitle").textContent = "تعديل المنتج";
+    $("name").value = p.name || "";
+    $("price").value = p.price || "";
+    $("description").value = p.description || "";
+    $("available").checked = p.available !== false;
+    refreshCategorySelect(p.category);
+    $("dPct").value = p.discountPercent || ""; $("dStart").value = p.discountStart || ""; $("dEnd").value = p.discountEnd || "";
+    const current = p.imageUrls || (p.imageUrl ? [p.imageUrl] : []);
+    renderPreviews(current);
+    $("deleteBtn").classList.remove("hidden");
+    show("formScreen");
+  }
+
+  function resetForm() {
+    $("editId").value = "";
+    $("name").value = "";
+    $("price").value = "";
+    $("description").value = "";
+    $("available").checked = true;
+    $("dPct").value = $("dStart").value = $("dEnd").value = "";
+    $("images").value = "";
+    pendingImages = [];
+    renderPreviews();
+    $("saveBtn").disabled = false;
+    setStatus("saveStatus", "", "");
+    refreshCategorySelect();
+  }
+
+  $("backBtn").onclick = () => { resetForm(); show("listScreen"); };
+
+  // ---------- حفظ ----------
+  $("saveBtn").onclick = async () => {
+    const editId = $("editId").value;
+    const name = $("name").value.trim();
+    const price = Number($("price").value);
+    const category = $("category").value;
+    const description = $("description").value.trim();
+    const available = $("available").checked;
+
+    if (!name) return setStatus("saveStatus", "اكتبي اسم المنتج", "err");
+    if (!price || price <= 0) return setStatus("saveStatus", "اكتبي سعر صحيح", "err");
+    if (!editId && !pendingImages.length) return setStatus("saveStatus", "اختاري صورة واحدة على الأقل", "err");
+
+    $("saveBtn").disabled = true;
+    try {
+      const pct = Math.min(90, Math.max(0, Number($("dPct").value) || 0));
+      const data = { name, price, category, description, available, discountPercent: pct, discountStart: $("dStart").value, discountEnd: $("dEnd").value, salePrice: pct ? Math.round(price * (100 - pct) / 100) : null };
+      if (pendingImages.length) {
+        data.imageUrls = pendingImages;
+        data.imageUrl = pendingImages[0];
+      }
+      if (editId) {
+        await db.collection("products").doc(editId).update(data);
+      } else {
+        data.createdAt = Date.now();
+        await db.collection("products").add(data);
+      }
+      resetForm();
+      show("listScreen");
+    } catch (e) {
+      console.error(e);
+      setStatus("saveStatus", "حصلت مشكلة في الحفظ، راجعي القواعد", "err");
+      $("saveBtn").disabled = false;
+    }
+  };
+
+  // ---------- حذف ----------
+  $("deleteBtn").onclick = async () => {
+    const id = $("editId").value;
+    if (!id) return;
+    const p = products.find(x => x.id === id);
+    if (!confirm(`متأكدة من حذف "${p ? p.name : "المنتج"}"؟`)) return;
+    try {
+      await db.collection("products").doc(id).delete();
+      resetForm();
+      show("listScreen");
+    } catch (e) {
+      console.error(e);
+      setStatus("saveStatus", "مش قادرة أحذف المنتج، راجعي القواعد", "err");
+    }
+  };
+
+  function setStatus(id, text, type) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = "status" + (type ? " " + type : "");
+  }
+</script>
+<div id="ordersScreen" class="hidden"><div class="topbar"><button class="icon-btn" id="oBack">→</button><h1>الطلبات</h1><span style="width:40px"></span></div><div class="wrap" id="oBody"></div></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let orders=[],tab="pending",openId=null,unsubOrders;
+const TABS={pending:"الواردة",accepted:"المقبولة",done:"لسه هتوصل",postponed:"المتأجلة",cancelled:"الملغية"};let chatId=null,unsubChat,unsubBlocked,blocked=[];
+function watchOrders(){if(unsubOrders)unsubOrders();if(unsubBlocked)unsubBlocked();unsubBlocked=db.collection("blocked").onSnapshot(s=>{blocked=s.docs.map(d=>d.id);drawOrders()});unsubOrders=db.collection("orders").orderBy("createdAt","desc").onSnapshot(s=>{orders=s.docs.map(d=>({id:d.id,...d.data()}));drawOrders()},()=>$("oBody").textContent="مش قادر أقرأ الطلبات، راجعي قواعد Firestore")}
+const save=(o,d)=>db.collection("orders").doc(o.id).update(d).catch(()=>alert("ما اتحفظش"));
+function drawOrders(){
+ const n=k=>orders.filter(o=>o.status===k).length;$("ordersBtn").textContent=`الطلبات (${n("pending")} جديد)`;
+ if(chatId)return;
+ const box=$("oBody"),o=orders.find(x=>x.id===openId);
+ if(!o){box.innerHTML=`<div class="kk-admin-tools"><input id="kkOrderSearch" type="search" placeholder="بحث بالاسم أو الهاتف أو اليوزر"><select id="kkOrderStatus"><option value="all">كل الحالات</option><option value="pending">الواردة</option><option value="accepted">المقبولة</option><option value="done">المكتملة</option><option value="postponed">المؤجلة</option><option value="cancelled">الملغية</option></select></div><div class="tabs">${Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${k===tab?"on":""}">${v} ${n(k)}${orders.some(x=>x.status===k&&(unread(x)||(k==="accepted"&&x.cancelRequest)))?" 🔴":""}</button>`).join("")}</div><div class="list-card">${orders.filter(x=>(x.status===tab)&&((!window.kkOrderQuery)||[x.name,x.username,x.phone].some(v=>String(v||"").toLowerCase().includes(window.kkOrderQuery)))).map(x=>`<div class="row" data-o="${x.id}"><div class="meta"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.username)} | ${esc(x.phone)}</div><div class="sub">${unread(x)?"🔴 رسالة جديدة ":""}${x.cancelRequest&&x.status==="accepted"?"⚠️ طالب إلغاء":""}</div></div><button class="mk copy" data-c="${esc(x.phone)}">📋</button><span class="chevron">‹</span></div>`).join("")||'<div class="muted">مفيش طلبات هنا</div>'}</div>`;
+  const qs=$("kkOrderSearch"),qst=$("kkOrderStatus");if(qs){qs.value=window.kkOrderQuery||"";qs.oninput=()=>{window.kkOrderQuery=qs.value.trim().toLowerCase();drawOrders()}}if(qst){qst.value=tab;qst.onchange=()=>{tab=qst.value==="all"?"pending":qst.value;drawOrders()}}box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;drawOrders()});box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{openId=b.dataset.o;drawOrders()});bindCopy(box);return}
+ const sum=o.items.filter(i=>i.check!==false).reduce((s,i)=>s+i.price*i.qty,0),open=["pending","postponed"].includes(o.status);
+ box.innerHTML=`<div class="card"><b>${esc(o.name)}</b><div class="kk-admin-pill">رقم الطلب: ${esc(o.id)}</div><div class="kk-admin-pill">${o.items.length} منتج</div><div>اسم اليوزر: ${esc(o.username)}</div><div><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> <button class="mk copy" data-c="${esc(o.phone)}">📋</button></div><div>إلغاءات سابقة: ${orders.filter(x=>(x.uid===o.uid||x.phone===o.phone)&&x.status==="cancelled").length}</div>
+ <button class="btn secondary" id="chatB">الشات مع العميل ${unread(o)?"🔴":""}</button>
+ ${o.cancelReason?`<p class="status err">سبب الإلغاء: ${esc(o.cancelReason)}</p>`:""}${o.cancelRequest&&o.status==="accepted"?'<button class="btn danger" id="okX">وافق على الإلغاء</button><button class="btn secondary" id="noX">ارفض الإلغاء</button>':""}<div class="kk-order-meta"><b>بيانات التوصيل</b><br>${esc(o.gov)}، ${esc(o.city)}<br>${esc(o.address)}<br>${esc(o.notes||"لا توجد ملاحظات")}${o.location&&Number.isFinite(Number(o.location.latitude))&&Number.isFinite(Number(o.location.longitude))?`<br><span class="kk-admin-pill">GPS · دقة تقريبية ${esc(o.location.accuracy||"غير معروفة")} م</span><br><a class="kk-map" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(o.location.latitude+","+o.location.longitude)}">📍 فتح موقع العميلة على الخريطة</a>`:""}</div><hr>
+ ${o.items.map((i,k)=>{const p=products.find(p=>p.id===i.id);return `<div class="row">${p?`<img src="${esc(p.imageUrl)}">`:""}<div class="meta"><div>${esc(i.name)} × ${i.qty}</div><div class="sub">${i.price*i.qty} جنيه${p&&Number(p.price)!==i.price&&p.salePrice!==i.price?` (سعره الحالي ${esc(p.price)})`:""}</div></div><button class="mk ${i.check===true?"yes":""}" data-i="${k}" data-v="1">✓</button><button class="mk ${i.check===false?"no":""}" data-i="${k}" data-v="0">✗</button></div>`}).join("")}
+ <p><b>الإجمالي: ${Math.max(0,sum-o.discount)} جنيه</b>${o.discount?` (بعد خصم ${o.discount})`:""}</p>
+ <label>خصم بالجنيه</label><input type="number" id="disc" min="0" value="${o.discount||""}"><button class="btn secondary" id="discB">إعطاء خصم</button>
+ <label>المهلة (أيام)</label><input type="number" id="eta" min="1" value="${o.etaDays||""}">
+ <label>رسالة للعميل</label><input type="text" id="msg" value="${esc(o.message)}"><button class="btn secondary" id="saveB">حفظ المهلة والرسالة</button>
+ ${open?'<button class="btn" id="acc">قبول</button>':""}${o.status==="pending"?'<button class="btn secondary" id="later">تجاهل لوقت تاني</button>':""}${open?'<button class="btn danger" id="rej">رفض</button>':""}
+ ${o.status==="accepted"?'<button class="btn" id="done">تم الإكمال</button>':""}${o.status==="done"&&o.stage<3?'<button class="btn" id="ship">جاري الشحن</button>':""}<button class="btn danger" id="blk">${blocked.includes(o.uid)?"فك الحظر":"حظر العميل"}</button><div class="status err" id="oSt"></div></div>`;
+ box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const items=o.items.map((i,k)=>k===+b.dataset.i?{...i,check:b.dataset.v==="1"}:i);save(o,{items})});
+ const on=(id,f)=>{if($(id))$(id).onclick=f},say=t=>$("oSt").textContent=t,extra=()=>({etaDays:Number($("eta").value)||null,message:$("msg").value.trim(),discount:Math.max(0,Number($("disc").value)||0)});
+ bindCopy(box);
+ on("chatB",()=>openChat(o));
+ on("okX",()=>save(o,{status:"cancelled",cancelRequest:false,cancelledAt:Date.now()}));
+ on("noX",()=>save(o,{cancelRequest:false,cancelReason:""}));
+ on("blk",()=>{const off=blocked.includes(o.uid),b=db.batch();[o.uid,o.phone].forEach(k=>{const r=db.collection("blocked").doc(k);off?b.delete(r):b.set(r,{at:Date.now()})});b.commit().catch(()=>say("ما اتنفذش"))});
+ on("discB",()=>save(o,extra()));
+ on("saveB",()=>save(o,{...extra(),acceptedAt:o.acceptedAt||Date.now()}));
+ on("acc",()=>{const x=extra();if(!(x.etaDays>0))return say("اكتبي المهلة بالأيام الأول");save(o,{...x,status:"accepted",stage:1,acceptedAt:Date.now()})});
+ on("later",()=>save(o,{...extra(),status:"postponed"}));
+ on("rej",()=>save(o,{...extra(),status:"rejected"}));
+ on("done",()=>{if(o.cancelRequest)return say("رد على طلب الإلغاء الأول");if(o.items.some(i=>i.check===null))return say("علّمي ✓ أو ✗ على كل حاجة الأول");if(o.items.every(i=>i.check===false))return say("مفيش ولا حاجة متوفرة");save(o,{status:"done",stage:2})});
+ on("ship",()=>save(o,{stage:3}));
+}
+const unread=o=>(o.lastUserAt||0)>(o.adminSeenAt||0);
+function bindCopy(box){box.querySelectorAll("[data-c]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=document.createElement("textarea");t.value=b.dataset.c;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();b.textContent=ok?"✓":"✗"})}
+function stopChat(){if(unsubChat)unsubChat();unsubChat=null;chatId=null}
+function openChat(o){
+ chatId=o.id;const r=db.collection("orders").doc(o.id);
+ $("oBody").innerHTML=`<div class="card"><b>${esc(o.name)}</b><div id="msgs"></div><input type="text" id="cT" maxlength="500" placeholder="ردك"><button class="btn" id="cS">إرسال</button><div class="status err" id="cE"></div></div>`;
+ unsubChat=r.collection("messages").orderBy("at").onSnapshot(s=>{$("msgs").innerHTML=s.docs.map(d=>d.data()).map(m=>`<div class="msg ${m.from}">${esc(m.text)}</div>`).join("")||'<div class="muted">لسه مفيش رسائل</div>';save(o,{adminSeenAt:Date.now()});scrollTo(0,1e6)},()=>$("cE").textContent="مش قادر أحمل الرسائل");
+ $("cS").onclick=async()=>{const text=$("cT").value.trim();if(!text)return;try{await r.collection("messages").add({from:"admin",text,at:Date.now()});await r.update({lastAdminAt:Date.now()});$("cT").value=""}catch(e){$("cE").textContent="الرسالة ما اتبعتتش"}};
+}
+$("ordersBtn").onclick=()=>{stopChat();openId=null;show("ordersScreen");drawOrders()};
+$("oBack").onclick=()=>{if(chatId){stopChat();drawOrders()}else if(openId){openId=null;drawOrders()}else show("listScreen")};
+</script>
+<div id="xScreen" class="hidden"><div class="topbar"><button class="icon-btn" id="xBack">→</button><h1>إدارة المتجر</h1><span style="width:40px"></span></div><div class="wrap"><div class="tabs" id="xTabs"></div><div id="xBody"></div></div></div>
+<script>
+const XT={questions:"الأسئلة",reviews:"التقييمات",chat:"الشات العام",missions:"المهمات",redeemCodes:"أكواد الخصم",stock_alerts:"تنبيهات التوفر",profiles:"العملاء",event:"بانر الحدث",points:"النقاط والعجلة"};
+const F={missions:[["icon","أيقونة"],["title","العنوان"],["type","النوع: review / question / share / login"],["target","المطلوب","number"],["reward","المكافأة (أقصى 30)","number"],["order","الترتيب","number"],["active","مفعلة","checkbox"]],
+ event:[["title","عنوان الحدث"],["startAt","يبدأ","datetime-local"],["endAt","ينتهي","datetime-local"]],
+ points:[["enabled","النقاط شغالة","checkbox"],...Object.entries({xpReview:"نقاط التقييم",xpQuestion:"نقاط السؤال",xpShare:"نقاط المشاركة",xpDaily:"نقاط اليوم",pointsPerPercent:"نقاط كل 1% خصم",maxPercent:"أقصى خصم % (لحد 5)",spinFree:"لفات البداية المجانية",spinEveryDays:"لفة كل كام يوم"}).map(([k,v])=>[k,v,"number"]),["dailyTable","مكافآت الأيام المتتالية (بفاصلة ,)"]]};
+const DEF={enabled:true,xpReview:10,xpQuestion:5,xpShare:3,xpDaily:2,pointsPerPercent:20,maxPercent:5,spinFree:5,spinEveryDays:3,dailyTable:[2,3,5,7,9,12,20],active:true};
+let xt="questions",xrows=[],xun;
+const dt=v=>v?new Date(v-new Date(v).getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
+const pn=id=>(products.find(p=>p.id===id)||{}).name||"";
+const form=(k,d)=>F[k].map(([n,l,t="text"])=>`<label>${l}</label><input data-f="${n}" type="${t}" ${t==="checkbox"?(d[n]!==false?"checked":""):`value="${esc(t==="datetime-local"?dt(d[n]):d[n])}"`}>`).join("");
+function read(box,k){const o={};for(const[n,,t] of F[k]){const i=box.querySelector(`[data-f="${n}"]`);o[n]=t==="checkbox"?i.checked:t==="number"?Number(i.value):t==="datetime-local"?new Date(i.value).getTime():i.value.trim()}
+ if(k==="points")o.dailyTable=o.dailyTable.split(",").map(Number).filter(n=>n>0);return o}
+const btn=(a,t,id)=>`<button class="btn secondary" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+function card(r){const id=r.id;
+ if(xt==="questions")return `<b>${esc(pn(r.productId))} | ${esc(r.name)}</b><p>${esc(r.question)}</p><input type="text" data-in value="${esc(r.answer)}" placeholder="الرد">${btn("answer","حفظ الرد",id)}${btn("del","حذف",id)}`;
+ if(xt==="reviews")return `<b>${esc(pn(r.productId))} | ${esc(r.name)} | ${r.rating} ★</b><p>${esc(r.text)}</p>${btn("del","حذف",id)}`;
+ if(xt==="chat")return `<b>${esc(r.name)}</b><p>${esc(r.text)} ${esc(pn(r.productId))}</p>${btn("del","حذف",id)}`;
+ if(xt==="redeemCodes")return `<b>${esc(r.code)} | ${r.percent}%</b><p>${esc(r.name)}</p>${r.used?"اتستخدم":btn("used","علّم إنه اتستخدم",id)}`;
+ if(xt==="stock_alerts")return `<b>${esc(pn(r.productId))}</b><p><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></p>${btn("del","اتبلغ، احذف",id)}`;
+ if(xt==="profiles")return `<b>${esc(r.name)}</b><p>XP ${r.xp||0}</p><input type="number" data-in value="${r.points||0}">${btn("pts","حفظ النقاط",id)}`;
+ return `<b>${esc(r.icon)} ${esc(r.title)}</b>${form("missions",r)}${btn("mission","حفظ",id)}${btn("del","حذف",id)}`}
+function openX(k){xt=k;if(xun)xun();show("xScreen");
+ $("xTabs").innerHTML=Object.entries(XT).map(([k,v])=>`<button data-t="${k}" class="${k===xt?"on":""}">${v}</button>`).join("");
+ $("xTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>openX(b.dataset.t));
+ const body=$("xBody"),fail=()=>body.textContent="مش قادر أقرأ البيانات، راجعي القواعد";body.textContent="";
+ if(k==="event"||k==="points"){const r=db.collection("settings").doc(k);xun=null;r.get().then(s=>{if(xt!==k)return;const d={...(k==="points"?DEF:{}),...s.data()};if(k==="points")d.dailyTable=d.dailyTable.join(",");
+  body.innerHTML=`<div class="card">${form(k,d)}<button class="btn" id="xSave">حفظ</button>${k==="event"?'<button class="btn danger" id="xOff">إيقاف البانر</button>':""}<div class="status" id="xSt"></div></div>`;
+  const done=p=>p.then(()=>$("xSt").textContent="اتحفظ",()=>$("xSt").textContent="ما اتحفظش");
+  $("xSave").onclick=()=>done(r.set(read(body,k)));if($("xOff"))$("xOff").onclick=()=>done(r.delete())},fail);return}
+ xun=db.collection(k).onSnapshot(s=>{xrows=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const extra=k==="chat"?'<div class="card"><input type="text" data-in placeholder="رسالة باسم كوتي كوتي"><button class="btn" data-a="say">إرسال</button></div>':k==="missions"?`<div class="card"><b>مهمة جديدة</b>${form(k,DEF)}<button class="btn" data-a="mission">إضافة</button></div>`:"";
+  body.innerHTML=extra+xrows.map(r=>`<div class="card" style="margin-top:10px">${card(r)}</div>`).join("")||'<div class="muted">فاضي</div>'},fail)}
+$("xBody").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id,box=b.closest(".card"),c=db.collection(xt),v=()=>box.querySelector("[data-in]").value.trim();
+ try{if(a==="del"){if(b.dataset.ok)await c.doc(id).delete();else{b.dataset.ok=1;b.textContent="دوس تاني للتأكيد"}}
+  if(a==="answer")await c.doc(id).update({answer:v()||null});
+  if(a==="used")await c.doc(id).update({used:true});
+  if(a==="pts")await c.doc(id).update({points:Math.max(0,Number(v()))});
+  if(a==="say"&&v())await c.add({uid:"admin",name:"كوتي كوتي",admin:true,text:v().slice(0,300),productId:null,createdAt:Date.now()});
+  if(a==="mission"){const d=read(box,"missions");await(id?c.doc(id).update(d):c.add(d))}
+ }catch(x){b.textContent="ما اتنفذش"}};
+$("xBtn").onclick=()=>openX(xt);
+$("xBack").onclick=()=>{if(xun)xun();show("listScreen")};
+</script>
+
+<script id="kk-admin-polish">
+(()=>{const title=document.querySelector(".topbar h1");if(title)title.textContent="لوحة كوتي كوتي 💗";})();
+</script>
+</body>
+</html>
